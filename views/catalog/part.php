@@ -5,8 +5,12 @@ use yii\helpers\Url;
 $this->title = ($part->subcategory ? $part->subcategory->name : $part->category->name) . ' №' . $part->id;
 ?>
 <p class="crumbs">
-  <a href="<?= Url::to(['catalog/index']) ?>">Каталог</a> &rarr;
-  <?= Html::encode($this->title) ?>
+    <a href="<?= Url::to(['catalog/index']) ?>">Каталог</a> &rarr;
+    <?= Html::encode($part->category->name) ?>
+    <?php if ($part->subcategory): ?>
+        &rarr; <?= Html::encode($part->subcategory->name) ?>
+    <?php endif; ?>
+    &rarr; <?= Html::encode($this->title) ?>
 </p>
 
 <h1><?= Html::encode($this->title) ?></h1>
@@ -56,4 +60,42 @@ $this->title = ($part->subcategory ? $part->subcategory->name : $part->category-
       <p><a class="btn" href="tel:<?= preg_replace('/[^+\d]/', '', $phone) ?>">&nbsp;&nbsp;&nbsp;&nbsp;<?= Html::encode($phone) ?></a></p>
     <?php endif; ?>
   </div>
+<?php
+$similar = \app\models\Part::find()
+    ->where(['subcategory_id' => $part->subcategory_id])
+    ->andWhere(['!=', 'id', $part->id])
+    ->andWhere(['status' => 1])
+    ->with('photos')
+    ->limit(6)
+    ->all();
+?>
+<?php if ($similar): ?>
+<div class="similar-parts">
+    <h2>Похожие запчасти</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;">
+        <?php foreach ($similar as $sp): ?>
+            <?php
+            $spTitle = $sp->subcategory ? $sp->subcategory->name
+                : ($sp->category ? $sp->category->name : 'Запчасть #' . $sp->id);
+            if ($sp->oem) {
+                $spTitle .= ' (' . $sp->oem . ')';
+            }
+            ?>
+            <a href="<?= Url::to(['part', 'id' => $sp->id]) ?>"
+               style="text-decoration:none;color:inherit;border:1px solid #e5e5e5;border-radius:8px;padding:12px;display:block;">
+                <?php if ($sp->photos && ($photo = $sp->photos[0])): ?>
+                    <img src="<?= Html::encode($photo->path) ?>"
+                         alt="<?= Html::encode($spTitle) ?>"
+                         style="width:100%;height:120px;object-fit:cover;border-radius:6px;">
+                <?php endif; ?>
+                <div style="margin-top:8px;font-size:14px;"><?= Html::encode($spTitle) ?></div>
+                <?php if ($sp->price): ?>
+                    <div style="margin-top:4px;font-weight:bold;"><?= number_format($sp->price, 2, '.', ' ') ?> ₽</div>
+                <?php endif; ?>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
+<?php endif; ?>
+
 </div>
