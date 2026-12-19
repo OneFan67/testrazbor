@@ -1,5 +1,6 @@
 <?php
 use yii\helpers\Html;
+use yii\helpers\Url;
 /** @var app\models\Part $part */
 $this->title = ($part->subcategory ? $part->subcategory->name : $part->category->name) . ' №' . $part->id;
 ?>
