@@ -1,0 +1,18 @@
+{
+    "name": "app/razbor",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "yiisoft/yii2": "^2.0.45"
+    },
+    "autoload": {
+        "psr-4": {"app\\": ""}
+    },
+    "config": {
+        "platform": {"php": "7.4"},
+        "allow-plugins": {"yiisoft/yii2-composer": true}
+    },
+    "repositories": [
+        {"type": "composer", "url": "https://asset-packagist.org"}
+    ]
+}

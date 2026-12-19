@@ -1,0 +1,9 @@
+/vendor/
+/runtime/
+/web/assets/
+/web/uploads/
+config/db.php
+config/params.php
+.env
+*.log
+.DS_Store
